@@ -1,0 +1,74 @@
+// =============================================================================
+// inventory.proto — Shared gRPC Contract for Inventory Service
+// =============================================================================
+// WHY: This .proto file is the single source of truth for how order-service
+// and inventory-service communicate. Both services load this file to generate
+// client/server stubs. In production, this would live in a dedicated repo or
+// be published as an artifact.
+//
+// PROTO3: The latest protobuf syntax. All fields are optional by default,
+// uses zero-values instead of null, and is more compact than proto2.
+// =============================================================================
+
+syntax = "proto3";
+
+// Package name prevents naming collisions when multiple .proto files are used.
+// In production, you'd use a reverse-domain style: "com.mycompany.inventory.v1"
+package inventory;
+
+// =============================================================================
+// Service Definition
+// =============================================================================
+// WHY: A service defines the RPC methods that the server implements and the
+// client can call. Think of it as an interface/contract.
+//
+// UNARY RPC: One request → one response (like a REST POST).
+// Other patterns: Server streaming, Client streaming, Bidirectional streaming.
+// =============================================================================
+
+service InventoryService {
+  // CheckAndReserveStock: Atomically checks availability AND reserves stock.
+  // WHY atomic? If we had separate Check + Reserve calls, another request
+  // could consume the stock between the two calls (race condition).
+  // This is a common pattern called "check-and-act" or "compare-and-swap".
+  rpc CheckAndReserveStock (ReserveStockRequest) returns (ReserveStockResponse);
+}
+
+// =============================================================================
+// Messages (Data Structures)
+// =============================================================================
+// WHY: Messages define the shape of data sent over the wire.
+// Field numbers (= 1, = 2, etc.) are used for binary serialization — they
+// MUST NOT change once deployed, or you'll break backward compatibility.
+// =============================================================================
+
+message ReserveStockRequest {
+  // Unique request identifier for distributed tracing.
+  // WHY: In production with 100s of services, you need to trace a single
+  // user request across all services. This ID follows the request everywhere.
+  string request_id = 1;
+
+  // The product to reserve stock for.
+  string product_id = 2;
+
+  // Number of units to reserve. int32 supports up to ~2.1 billion.
+  // WHY int32 over int64? Most inventory quantities don't exceed 2B units,
+  // and int32 is more efficient on the wire.
+  int32 quantity = 3;
+}
+
+message ReserveStockResponse {
+  // Whether the reservation was successful.
+  bool success = 1;
+
+  // Unique reservation identifier — used for idempotency and cancellation.
+  // WHY: If the client retries, the server can check if this reservation
+  // already exists and return the same response (idempotent retry).
+  string reservation_id = 2;
+
+  // Remaining stock after reservation — useful for UI feedback.
+  int32 remaining_stock = 3;
+
+  // Human-readable status message.
+  string message = 4;
+}

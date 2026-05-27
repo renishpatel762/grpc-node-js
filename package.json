@@ -1,0 +1,21 @@
+{
+  "name": "grpc-node-js",
+  "version": "1.0.0",
+  "private": true,
+  "description": "gRPC Microservices Learning Project — Node.js + TypeScript",
+  "workspaces": [
+    "shared",
+    "inventory-service",
+    "order-service"
+  ],
+  "scripts": {
+    "dev:inventory": "npm run dev --workspace=inventory-service",
+    "dev:order": "npm run dev --workspace=order-service",
+    "dev": "concurrently -n INV,ORD -c blue,green \"npm run dev:inventory\" \"npm run dev:order\"",
+    "lint": "tsc --noEmit --project tsconfig.base.json"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}
