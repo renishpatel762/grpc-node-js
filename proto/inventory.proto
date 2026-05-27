@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package inventory;
+
+// The InventoryService handles product stock checking and reservation.
+service InventoryService {
+  // CheckAndReserveStock is a unary RPC.
+  // It receives a single request and returns a single response (unary call).
+  rpc CheckAndReserveStock (CheckAndReserveStockRequest) returns (CheckAndReserveStockResponse);
+}
+
+// Request details for checking and reserving stock.
+message CheckAndReserveStockRequest {
+  // The unique identifier of the product.
+  // The "= 1" is NOT a value assignment. It is a unique field number tag.
+  // In gRPC, fields are serialized as key-value pairs where the key is this tag.
+  // This binary representation is much smaller than text keys (like JSON "productId").
+  string productId = 1;
+
+  // The quantity of items requested.
+  int32 quantity = 2;
+
+  // Correlation ID from the caller (Order Service) to link logs together across services.
+  string orderId = 3;
+}
+
+// Response details for the stock reservation outcome.
+message CheckAndReserveStockResponse {
+  // Indicates if the product exists and quantity is available.
+  bool available = 1;
+
+  // Indicates if the reservation (stock decrement) was successful.
+  bool reserved = 2;
+
+  // A descriptive message (e.g., "Stock reserved", "Product not found", "Insufficient stock").
+  string message = 3;
+
+  // The remaining quantity of the product after reserving.
+  int32 updatedStock = 4;
+}

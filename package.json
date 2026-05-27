@@ -1,0 +1,24 @@
+{
+  "name": "grpc-node-js-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "gRPC Node.js and TypeScript microservices learning project",
+  "workspaces": [
+    "shared",
+    "order-service",
+    "inventory-service"
+  ],
+  "scripts": {
+    "proto:generate": "npm run build --workspace=shared",
+    "dev:inventory": "npm run dev --workspace=inventory-service",
+    "dev:order": "npm run dev --workspace=order-service",
+    "dev": "concurrently -n \"inventory,order\" -c \"magenta,cyan\" \"npm run dev:inventory\" \"npm run dev:order\"",
+    "clean": "rimraf shared/dist order-service/dist inventory-service/dist shared/src/generated"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "rimraf": "^5.0.7",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
